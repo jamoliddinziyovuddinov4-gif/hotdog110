@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>110 HOT-DOG</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root {
+    --bg: #0d0d0d; --card: #181818; --card2: #202020; --line: #2a2a2a;
+    --text: #f5f5f5; --muted: #9a9a9a; --brand: #f0e41e; --brand-ink: #141400;
+    --red: #ff4d3a; --ok: #3ddc84; --radius: 18px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+  body { padding-bottom: 110px; overscroll-behavior-y: contain; }
+  button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+
+  /* ---------- header */
+  .hero { position: relative; padding: 22px 18px 16px; overflow: hidden; }
+  .hero::before { content: ""; position: absolute; inset: -40% -20% auto auto; width: 320px; height: 320px;
+    background: radial-gradient(circle, rgba(240,228,30,.28), transparent 65%); animation: pulse 5s ease-in-out infinite; }
+  @keyframes pulse { 0%,100% { transform: scale(1); opacity: .8 } 50% { transform: scale(1.15); opacity: 1 } }
+  .logo { position: relative; font: 900 34px/1 Impact, "Arial Black", sans-serif; letter-spacing: .5px; color: var(--brand);
+    text-shadow: 0 0 24px rgba(240,228,30,.35); }
+  .logo .fire { display: inline-block; animation: flame 1.2s ease-in-out infinite alternate; transform-origin: 50% 90%; }
+  @keyframes flame { from { transform: rotate(-6deg) scale(1) } to { transform: rotate(6deg) scale(1.12) } }
+  .sub { position: relative; margin-top: 8px; color: var(--muted); font-size: 14px; display: flex; gap: 10px; flex-wrap: wrap; }
+  .pill { background: var(--card2); border: 1px solid var(--line); padding: 5px 10px; border-radius: 999px; font-size: 12.5px; }
+  .pill b { color: var(--brand); }
+  .closed { position: relative; margin-top: 12px; background: linear-gradient(90deg, #2a1414, #1d1d1d); border: 1px solid #5a2a2a;
+    border-radius: 14px; padding: 10px 12px; font-size: 14px; display: none; }
+
+  /* ---------- kategoriyalar */
+  .cats { position: sticky; top: 0; z-index: 5; display: flex; gap: 8px; overflow-x: auto; padding: 10px 14px;
+    background: rgba(13,13,13,.88); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line); scrollbar-width: none; }
+  .cats::-webkit-scrollbar { display: none; }
+  .chip { flex: 0 0 auto; padding: 9px 14px; border-radius: 999px; background: var(--card2); border: 1px solid var(--line);
+    font-size: 14px; font-weight: 600; transition: all .25s; white-space: nowrap; }
+  .chip.on { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); transform: scale(1.04); }
+
+  /* ---------- mahsulotlar */
+  section { padding: 18px 14px 4px; scroll-margin-top: 64px; }
+  h2 { margin: 0 0 12px; font-size: 21px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .card { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 10px 10px 12px; overflow: hidden; opacity: 0; transform: translateY(18px) scale(.98);
+    transition: opacity .5s ease, transform .5s cubic-bezier(.2,.8,.2,1), border-color .2s; }
+  .card.in { opacity: 1; transform: none; }
+  .card:active { transform: scale(.97); }
+  .ph { height: 128px; border-radius: 14px; display: grid; place-items: center;
+    background: radial-gradient(circle at 50% 60%, rgba(240,228,30,.22), rgba(240,228,30,0) 65%), var(--card2); }
+  .ph img { max-width: 92%; max-height: 118px; object-fit: contain; filter: drop-shadow(0 10px 14px rgba(0,0,0,.55));
+    transition: transform .4s; }
+  .card:hover .ph img { transform: scale(1.06) rotate(-2deg); }
+  .nm { margin: 10px 2px 2px; font-weight: 700; font-size: 15px; line-height: 1.2; min-height: 36px; }
+  .row { display: flex; align-items: center; justify-content: space-between; margin: 6px 2px 0; }
+  .price { font-weight: 800; font-size: 15px; }
+  .price small { color: var(--muted); font-weight: 500; font-size: 12px; }
+  .plus { width: 34px; height: 34px; border-radius: 12px; background: var(--brand); color: var(--brand-ink);
+    font-size: 22px; font-weight: 900; display: grid; place-items: center; box-shadow: 0 4px 14px rgba(240,228,30,.3); }
+  .qbadge { position: absolute; top: 8px; right: 8px; background: var(--red); color: #fff; font-size: 12px; font-weight: 800;
+    min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; display: none; place-items: center; }
+  .qbadge.on { display: grid; animation: pop .35s; }
+
+  /* skelet */
+  .sk { background: linear-gradient(90deg, #1a1a1a 0%, #262626 50%, #1a1a1a 100%); background-size: 200% 100%;
+    animation: shimmer 1.2s infinite; border-radius: var(--radius); height: 200px; }
+  @keyframes shimmer { from { background-position: 200% 0 } to { background-position: -200% 0 } }
+
+  /* ---------- pastki savat paneli */
+  .bar { position: fixed; left: 12px; right: 12px; bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 20;
+    display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 18px;
+    background: var(--brand); color: var(--brand-ink); font-weight: 800; box-shadow: 0 10px 30px rgba(240,228,30,.25);
+    transform: translateY(140%); transition: transform .45s cubic-bezier(.2,.9,.25,1.2); }
+  .bar.on { transform: none; }
+  .bar .cnt { background: var(--brand-ink); color: var(--brand); border-radius: 10px; padding: 3px 9px; font-size: 14px; }
+  .bar .sp { flex: 1; }
+  .bar.bump { animation: bump .45s; }
+  @keyframes bump { 30% { transform: scale(1.05) } 60% { transform: scale(.98) } }
+  @keyframes pop { 0% { transform: scale(.3) } 70% { transform: scale(1.25) } 100% { transform: scale(1) } }
+
+  /* ---------- bottom sheet */
+  .back { position: fixed; inset: 0; background: rgba(0,0,0,.6); z-index: 30; opacity: 0; pointer-events: none; transition: opacity .3s; }
+  .back.on { opacity: 1; pointer-events: auto; }
+  .sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 31; max-height: 90vh; overflow-y: auto;
+    background: #141414; border-radius: 24px 24px 0 0; border-top: 1px solid var(--line);
+    padding: 10px 18px calc(22px + env(safe-area-inset-bottom)); transform: translateY(105%);
+    transition: transform .42s cubic-bezier(.2,.9,.25,1); }
+  .sheet.on { transform: none; }
+  .grab { width: 44px; height: 5px; border-radius: 3px; background: #3a3a3a; margin: 0 auto 10px; }
+  .big { height: 230px; display: grid; place-items: center; border-radius: 20px;
+    background: radial-gradient(circle at 50% 60%, rgba(240,228,30,.3), rgba(240,228,30,0) 62%), #1c1c1c; }
+  .big img { max-height: 210px; max-width: 90%; object-fit: contain; filter: drop-shadow(0 18px 22px rgba(0,0,0,.6));
+    animation: float 3s ease-in-out infinite; }
+  @keyframes float { 0%,100% { transform: translateY(0) rotate(-2deg) } 50% { transform: translateY(-8px) rotate(2deg) } }
+  .sheet h3 { margin: 16px 0 4px; font-size: 23px; }
+  .desc { color: var(--muted); margin: 0 0 14px; font-size: 14.5px; }
+  .vars { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .var { padding: 10px 14px; border-radius: 14px; background: var(--card2); border: 1.5px solid var(--line); font-size: 14px;
+    transition: all .2s; text-align: left; }
+  .var b { display: block; font-size: 13px; color: var(--muted); margin-top: 2px; font-weight: 600; }
+  .var.on { border-color: var(--brand); background: rgba(240,228,30,.12); }
+  .var.on b { color: var(--brand); }
+  .act { display: flex; gap: 12px; align-items: center; }
+  .step { display: flex; align-items: center; background: var(--card2); border-radius: 14px; border: 1px solid var(--line); }
+  .step button { width: 44px; height: 50px; font-size: 22px; font-weight: 800; }
+  .step span { min-width: 30px; text-align: center; font-weight: 800; font-size: 17px; }
+  .add { flex: 1; height: 52px; border-radius: 14px; background: var(--brand); color: var(--brand-ink); font-weight: 800; font-size: 16px;
+    transition: transform .15s; }
+  .add:active, .plus:active, .bar:active { transform: scale(.96); }
+
+  /* savat */
+  .ci { display: flex; gap: 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); animation: slideIn .35s; }
+  @keyframes slideIn { from { opacity: 0; transform: translateX(-12px) } to { opacity: 1; transform: none } }
+  .ci img { width: 58px; height: 58px; object-fit: contain; background: var(--card2); border-radius: 12px; padding: 4px; }
+  .ci .info { flex: 1; min-width: 0; }
+  .ci .info div { font-weight: 700; }
+  .ci .info small { color: var(--muted); }
+  .ci .step button { width: 34px; height: 38px; font-size: 18px; }
+  .sum { display: flex; justify-content: space-between; font-size: 18px; font-weight: 800; margin: 16px 0; }
+  .note { color: var(--muted); font-size: 13px; margin: -6px 0 14px; }
+  .empty { text-align: center; color: var(--muted); padding: 30px 0; font-size: 16px; }
+  .empty .e { font-size: 54px; display: block; margin-bottom: 8px; animation: float 3s ease-in-out infinite; }
+  .clear { color: var(--red); font-size: 14px; font-weight: 600; }
+
+  /* uchuvchi rasm */
+  .fly { position: fixed; z-index: 50; pointer-events: none; transition: all .7s cubic-bezier(.5,-0.3,.7,1); }
+
+  /* muvaffaqiyat */
+  .done { position: fixed; inset: 0; z-index: 60; display: none; place-items: center; background: rgba(13,13,13,.94); text-align: center; padding: 30px; }
+  .done.on { display: grid; animation: fade .3s; }
+  @keyframes fade { from { opacity: 0 } }
+  .check { width: 96px; height: 96px; border-radius: 50%; background: var(--ok); display: grid; place-items: center; margin: 0 auto 18px;
+    animation: pop .5s; font-size: 52px; color: #062; }
+  .done h3 { font-size: 22px; margin: 0 0 8px; }
+  .done p { color: var(--muted); margin: 0; }
+  .toast { position: fixed; left: 50%; top: 18px; transform: translate(-50%, -150%); z-index: 70; background: #222; border: 1px solid var(--line);
+    padding: 10px 16px; border-radius: 12px; font-size: 14px; transition: transform .35s; max-width: 90vw; text-align: center; }
+  .toast.on { transform: translate(-50%, 0); }
+</style>
+</head>
+<body>
+<div class="hero">
+  <div class="logo">110 HOT-DOG <span class="fire">🔥</span></div>
+  <div class="sub"><span class="pill" id="hours">🕒 …</span><span class="pill">🎁 <b>HOTDOG10</b> −10%</span><span class="pill" id="deliv">🚕 Yandex</span></div>
+  <div class="closed" id="closed"></div>
+</div>
+<nav class="cats" id="cats"></nav>
+<main id="list"><section><div class="grid"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div></section></main>
+
+<button class="bar" id="bar"><span class="cnt" id="barCnt">0</span><span id="barLbl"></span><span class="sp"></span><span id="barSum"></span></button>
+
+<div class="back" id="back"></div>
+<div class="sheet" id="sheet"></div>
+<div class="done" id="done"><div><div class="check">✓</div><h3 id="doneT"></h3><p id="doneP"></p></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const tg = window.Telegram && window.Telegram.WebApp;
+if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor("#0d0d0d"); tg.setBackgroundColor("#0d0d0d"); } catch (e) {} }
+
+const I18N = {
+  uz: { sum: "so'm", from: "dan", cart: "Savat", add: "Savatga qo'shish", empty: "Savat hozircha bo'sh",
+        order: "Buyurtma berish", total: "Jami", clear: "Tozalash", added: "savatga qo'shildi",
+        yandex: "🚕 Yetkazish Yandex orqali — narxi alohida", closed: "🌙 Hozir yopiqmiz. Buyurtmalar {t} dan qabul qilinadi.",
+        sent: "Buyurtma qabul qilindi!", sentP: "Davom etish uchun chatga qayting — manzil va to'lovni tanlaysiz 👇",
+        open_tg: "Iltimos, ilovani Telegram ichida oching", err: "Xatolik yuz berdi, qayta urinib ko'ring",
+        closedErr: "Hozir yopiqmiz — chatga xabar yubordik", pcs: "ta", hours: "Ish vaqti", wait: "Yuborilmoqda…" },
+  ru: { sum: "сум", from: "от", cart: "Корзина", add: "В корзину", empty: "Корзина пока пуста",
+        order: "Оформить заказ", total: "Итого", clear: "Очистить", added: "добавлен в корзину",
+        yandex: "🚕 Доставка через Яндекс — оплачивается отдельно", closed: "🌙 Сейчас закрыто. Заказы принимаются с {t}.",
+        sent: "Заказ принят!", sentP: "Вернитесь в чат, чтобы выбрать адрес и оплату 👇",
+        open_tg: "Пожалуйста, откройте приложение внутри Telegram", err: "Произошла ошибка, попробуйте ещё раз",
+        closedErr: "Сейчас закрыто — мы отправили сообщение в чат", pcs: "шт", hours: "Время работы", wait: "Отправляем…" },
+};
+const qs = new URLSearchParams(location.search);
+let L = I18N[qs.get("lang")] ? qs.get("lang") : "uz";
+// Statik rejim (GitHub Pages): menyu fayldan o'qiladi, buyurtma Telegram sendData orqali botga ketadi
+const STATIC = location.hostname.endsWith("github.io") || qs.get("static") === "1";
+const TZ_OFFSET = 5 * 60; // Toshkent, UTC+5
+function scheduleOpen(o, c) {
+  const n = new Date(), mins = (n.getUTCHours() * 60 + n.getUTCMinutes() + TZ_OFFSET) % 1440;
+  const hm = (s) => { const [h, m] = s.split(":").map(Number); return h * 60 + m; };
+  const a = hm(o), b = hm(c);
+  if (a === b) return true;
+  return a < b ? (mins >= a && mins < b) : (mins >= a || mins < b);
+}
+let M = null;                       // menyu
+let cart = JSON.parse(localStorage.getItem("hd_cart") || "{}");   // "pid:vi" -> qty
+const $ = (id) => document.getElementById(id);
+const fmt = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+const tr = (k) => I18N[L][k];
+const haptic = (t) => { try { tg && tg.HapticFeedback.impactOccurred(t || "light"); } catch (e) {} };
+const img = (id) => `img/photo_${id}.webp`;
+const P = (id) => M.products.find((p) => p.id === id);
+
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toast.t);
+  toast.t = setTimeout(() => t.classList.remove("on"), 1800); }
+
+async function load() {
+  try {
+    if (STATIC) {
+      const r = await fetch(`menu_${L}.json`, { cache: "no-cache" });
+      M = await r.json();
+      const mode = qs.get("mode");
+      M.open = mode === "open" ? true : mode === "closed" ? false : scheduleOpen(M.open_at, M.close_at);
+    } else {
+      const r = await fetch(`api/menu?lang=${L}`, { headers: { "X-Init-Data": tg ? tg.initData : "" } });
+      M = await r.json();
+    }
+  } catch (e) { $("list").innerHTML = `<div class="empty">${I18N[L].err}</div>`; return; }
+  L = M.lang || L;
+  document.documentElement.lang = L;
+  $("hours").textContent = `🕒 ${tr("hours")}: ${M.hours}`;
+  $("deliv").textContent = L === "ru" ? "🚕 Яндекс доставка" : "🚕 Yandex dostavka";
+  if (!M.open) { $("closed").style.display = "block"; $("closed").textContent = tr("closed").replace("{t}", M.open_at); }
+  // eskirgan savat elementlarini tozalash
+  for (const k of Object.keys(cart)) { const [pid, vi] = k.split(":"); const p = P(pid);
+    if (!p || !p.variants[+vi]) delete cart[k]; }
+  render();
+}
+
+function render() {
+  $("cats").innerHTML = M.categories.map((c, i) =>
+    `<button class="chip ${i ? "" : "on"}" data-cat="${c.id}">${c.emoji} ${c.name}</button>`).join("");
+  $("list").innerHTML = M.categories.map((c) => {
+    const items = M.products.filter((p) => p.cat === c.id).map((p) => {
+      const low = Math.min(...p.variants.map((v) => v.price));
+      const pr = p.variants.length > 1
+        ? (L === "ru" ? `<small>${tr("from")}</small> ${fmt(low)}` : `${fmt(low)} <small>${tr("from")}</small>`) : fmt(low);
+      return `<div class="card" data-p="${p.id}"><span class="qbadge" id="qb_${p.id}"></span>
+        <div class="ph"><img loading="lazy" src="${img(p.id)}" alt=""></div>
+        <div class="nm">${p.name}</div>
+        <div class="row"><span class="price">${pr}</span><span class="plus">+</span></div></div>`;
+    }).join("");
+    return `<section id="s_${c.id}"><h2>${c.emoji} ${c.name}</h2><div class="grid">${items}</div></section>`;
+  }).join("");
+
+  // kartochkalar navbat bilan paydo bo'ladi
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) {
+    const el = e.target; setTimeout(() => el.classList.add("in"), (+el.dataset.i % 2) * 90); io.unobserve(el); } }), { threshold: .1 });
+  document.querySelectorAll(".card").forEach((el, i) => { el.dataset.i = i; io.observe(el);
+    el.onclick = () => openProduct(el.dataset.p); });
+
+  document.querySelectorAll(".chip").forEach((ch) => ch.onclick = () => {
+    haptic(); $("s_" + ch.dataset.cat).scrollIntoView({ behavior: "smooth" }); });
+  // scrollspy
+  const spy = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) {
+    const id = e.target.id.slice(2);
+    document.querySelectorAll(".chip").forEach((c) => c.classList.toggle("on", c.dataset.cat === id));
+    const on = document.querySelector(`.chip[data-cat="${id}"]`); on && on.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+  } }), { rootMargin: "-45% 0px -50% 0px" });
+  document.querySelectorAll("section").forEach((s) => spy.observe(s));
+  updateBar(false);
+}
+
+function counts() { const c = {}; for (const [k, q] of Object.entries(cart)) { const pid = k.split(":")[0]; c[pid] = (c[pid] || 0) + q; } return c; }
+function totals() { let n = 0, s = 0; for (const [k, q] of Object.entries(cart)) { const [pid, vi] = k.split(":");
+  n += q; s += P(pid).variants[+vi].price * q; } return { n, s }; }
+function save() { localStorage.setItem("hd_cart", JSON.stringify(cart)); }
+
+function updateBar(bump) {
+  const { n, s } = totals();
+  $("barCnt").textContent = n; $("barLbl").textContent = tr("cart"); $("barSum").textContent = `${fmt(s)} ${tr("sum")}`;
+  $("bar").classList.toggle("on", n > 0);
+  if (bump) { $("bar").classList.remove("bump"); void $("bar").offsetWidth; $("bar").classList.add("bump"); }
+  const c = counts();
+  M.products.forEach((p) => { const b = $("qb_" + p.id); if (!b) return; const q = c[p.id] || 0;
+    if (q) { b.textContent = q; if (!b.classList.contains("on") || bump) { b.classList.remove("on"); void b.offsetWidth; } b.classList.add("on"); }
+    else b.classList.remove("on"); });
+}
+
+function openSheet(html) { $("sheet").innerHTML = `<div class="grab"></div>` + html; $("back").classList.add("on");
+  $("sheet").classList.add("on"); $("sheet").scrollTop = 0; }
+function closeSheet() { $("back").classList.remove("on"); $("sheet").classList.remove("on"); }
+$("back").onclick = closeSheet;
+if (tg) tg.BackButton.onClick(closeSheet);
+const obs = new MutationObserver(() => { if (!tg) return; $("sheet").classList.contains("on") ? tg.BackButton.show() : tg.BackButton.hide(); });
+obs.observe($("sheet"), { attributes: true, attributeFilter: ["class"] });
+// pastga surib yopish
+(() => { let y0 = null; const s = $("sheet");
+  s.addEventListener("touchstart", (e) => { y0 = s.scrollTop <= 0 ? e.touches[0].clientY : null; }, { passive: true });
+  s.addEventListener("touchmove", (e) => { if (y0 === null) return; const dy = e.touches[0].clientY - y0;
+    if (dy > 0) { s.style.transition = "none"; s.style.transform = `translateY(${dy}px)`; } }, { passive: true });
+  s.addEventListener("touchend", (e) => { if (y0 === null) return; const dy = e.changedTouches[0].clientY - y0;
+    s.style.transition = ""; s.style.transform = ""; if (dy > 110) closeSheet(); y0 = null; }); })();
+
+function openProduct(pid) {
+  haptic();
+  const p = P(pid); let vi = 0, q = 1;
+  const draw = () => {
+    const v = p.variants[vi];
+    openSheet(`<div class="big"><img src="${img(p.id)}" alt="" id="bigImg"></div>
+      <h3>${p.name}</h3><p class="desc">${p.desc}</p>
+      ${p.variants.length > 1 ? `<div class="vars">${p.variants.map((x, i) =>
+        `<button class="var ${i === vi ? "on" : ""}" data-vi="${i}">${x.name}<b>${fmt(x.price)} ${tr("sum")}</b></button>`).join("")}</div>` : ""}
+      <div class="act"><div class="step"><button id="m">−</button><span>${q}</span><button id="pl">+</button></div>
+      <button class="add" id="add">${tr("add")} · ${fmt(v.price * q)}</button></div>`);
+    document.querySelectorAll(".var").forEach((b) => b.onclick = () => { haptic(); vi = +b.dataset.vi; draw(); });
+    $("m").onclick = () => { if (q > 1) { q--; haptic(); draw(); } };
+    $("pl").onclick = () => { if (q < 50) { q++; haptic(); draw(); } };
+    $("add").onclick = () => {
+      const k = `${p.id}:${vi}`; cart[k] = Math.min(50, (cart[k] || 0) + q); save();
+      try { tg && tg.HapticFeedback.notificationOccurred("success"); } catch (e) {}
+      flyToBar($("bigImg")); closeSheet();
+      setTimeout(() => updateBar(true), 550);
+      toast(`✅ ${p.name} ${tr("added")}`);
+    };
+  };
+  draw();
+}
+
+function flyToBar(el) {
+  if (!el) return;
+  const r = el.getBoundingClientRect(), b = $("bar").getBoundingClientRect();
+  const f = el.cloneNode(); f.className = "fly";
+  Object.assign(f.style, { left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px" });
+  document.body.appendChild(f);
+  const tx = b.top ? b.left + 20 : innerWidth / 2, ty = b.top && b.top < innerHeight ? b.top : innerHeight - 60;
+  requestAnimationFrame(() => Object.assign(f.style, { left: tx + "px", top: ty + "px", width: "34px", height: "34px", opacity: ".2",
+    transform: "rotate(360deg)" }));
+  setTimeout(() => f.remove(), 750);
+}
+
+function openCart() {
+  haptic();
+  const keys = Object.keys(cart);
+  if (!keys.length) { openSheet(`<div class="empty"><span class="e">🛒</span>${tr("empty")}</div>`); return; }
+  const { s } = totals();
+  openSheet(`<div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:6px 0">🛒 ${tr("cart")}</h3>
+    <button class="clear" id="clr">${tr("clear")}</button></div>
+    ${keys.map((k) => { const [pid, vi] = k.split(":"); const p = P(pid), v = p.variants[+vi];
+      return `<div class="ci"><img src="${img(pid)}" alt=""><div class="info"><div>${p.name}</div>
+        <small>${p.variants.length > 1 ? v.name + " · " : ""}${fmt(v.price)} ${tr("sum")}</small></div>
+        <div class="step"><button data-k="${k}" data-d="-1">−</button><span>${cart[k]}</span><button data-k="${k}" data-d="1">+</button></div></div>`; }).join("")}
+    <div class="sum"><span>${tr("total")}</span><span>${fmt(s)} ${tr("sum")}</span></div>
+    <p class="note">${tr("yandex")}</p>
+    <button class="add" id="order" style="width:100%">✅ ${tr("order")} · ${fmt(s)}</button>`);
+  document.querySelectorAll(".ci .step button").forEach((b) => b.onclick = () => {
+    const k = b.dataset.k; cart[k] = (cart[k] || 0) + +b.dataset.d; if (cart[k] <= 0) delete cart[k];
+    if (cart[k] > 50) cart[k] = 50; save(); haptic(); updateBar(false); openCart(); });
+  $("clr").onclick = () => { cart = {}; save(); updateBar(false); closeSheet(); };
+  $("order").onclick = submit;
+}
+$("bar").onclick = openCart;
+
+async function submit() {
+  const items = Object.entries(cart).map(([k, qty]) => { const [pid, vi] = k.split(":"); return { pid, vi: +vi, qty }; });
+  if (STATIC || (tg && !tg.initData)) {
+    // Klaviatura tugmasidan ochilgan: savat Telegram orqali to'g'ridan-to'g'ri botga yuboriladi
+    if (!tg || !tg.sendData || !tg.platform || tg.platform === "unknown") { toast(tr("open_tg")); return; }
+    const payload = JSON.stringify({ v: 1, items: items.map((i) => [i.pid, i.vi, i.qty]) });
+    cart = {}; save();
+    try { tg.HapticFeedback.notificationOccurred("success"); } catch (e) {}
+    $("doneT").textContent = tr("sent"); $("doneP").textContent = tr("sentP"); $("done").classList.add("on");
+    setTimeout(() => tg.sendData(payload), 700);
+    return;
+  }
+  if (!tg || !tg.initData) { toast(tr("open_tg")); return; }
+  const btn = $("order"); btn.disabled = true; btn.textContent = tr("wait");
+  try {
+    const r = await fetch("api/order", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ initData: tg.initData, items }) });
+    const d = await r.json();
+    if (!d.ok) throw new Error(d.error || "err");
+    if (d.closed) { toast(tr("closedErr")); setTimeout(() => tg.close(), 1600); return; }
+    cart = {}; save(); updateBar(false); closeSheet();
+    try { tg.HapticFeedback.notificationOccurred("success"); } catch (e) {}
+    $("doneT").textContent = tr("sent"); $("doneP").textContent = tr("sentP"); $("done").classList.add("on");
+    setTimeout(() => tg.close(), 1800);
+  } catch (e) { btn.disabled = false; btn.textContent = tr("order"); toast(tr("err")); }
+}
+
+load();
+</script>
+</body>
+</html>
