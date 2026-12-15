@@ -125,6 +125,10 @@
   .empty { text-align: center; color: var(--muted); padding: 30px 0; font-size: 16px; }
   .empty .e { font-size: 54px; display: block; margin-bottom: 8px; animation: float 3s ease-in-out infinite; }
   .clear { color: var(--red); font-size: 14px; font-weight: 600; }
+  .lbl { font-size: 13px; color: var(--muted); font-weight: 600; margin: 4px 2px 8px; text-transform: uppercase; letter-spacing: .4px; }
+  .inp { width: 100%; background: var(--card2); border: 1.5px solid var(--line); border-radius: 14px; color: var(--text);
+    font: inherit; font-size: 16px; padding: 13px 14px; margin-bottom: 16px; outline: none; transition: border-color .2s; resize: none; }
+  .inp:focus { border-color: var(--brand); }
 
   /* uchuvchi rasm */
   .fly { position: fixed; z-index: 50; pointer-events: none; transition: all .7s cubic-bezier(.5,-0.3,.7,1); }
@@ -166,15 +170,27 @@ const I18N = {
   uz: { sum: "so'm", from: "dan", cart: "Savat", add: "Savatga qo'shish", empty: "Savat hozircha bo'sh",
         order: "Buyurtma berish", total: "Jami", clear: "Tozalash", added: "savatga qo'shildi",
         yandex: "🚕 Yetkazish Yandex orqali — narxi alohida", closed: "🌙 Hozir yopiqmiz. Buyurtmalar {t} dan qabul qilinadi.",
-        sent: "Buyurtma qabul qilindi!", sentP: "Davom etish uchun chatga qayting — manzil va to'lovni tanlaysiz 👇",
+        sent: "Deyarli tayyor!", sentP: "Chatga qayting va buyurtmani «✅ Tasdiqlash» tugmasi bilan yakunlang 👇",
         open_tg: "Iltimos, ilovani Telegram ichida oching", err: "Xatolik yuz berdi, qayta urinib ko'ring",
-        closedErr: "Hozir yopiqmiz — chatga xabar yubordik", pcs: "ta", hours: "Ish vaqti", wait: "Yuborilmoqda…" },
+        closedErr: "Hozir yopiqmiz — chatga xabar yubordik", pcs: "ta", hours: "Ish vaqti", wait: "Yuborilmoqda…",
+        closedBtn: "🌙 Yopiqmiz · {t} dan ochamiz", checkout: "Buyurtmani rasmiylashtirish", how: "Qanday olasiz?",
+        deliv: "🚕 Yetkazib berish", pickup: "🏃 Olib ketish", phone: "Telefon raqam", phoneHint: "+998 90 123 45 67",
+        phoneBad: "Telefon raqamni to'g'ri kiriting (masalan +998 90 123 45 67)", pay: "To'lov usuli",
+        cash: "💵 Naqd", promo: "Promokod (bo'lsa)", promoHint: "Masalan: HOTDOG10", comment: "Izoh",
+        commentHint: "Masalan: achchiq bo'lmasin, 2-qavat", locNote: "📍 Manzilni keyingi qadamda chatda lokatsiya orqali yuborasiz",
+        next: "Davom etish", back: "⬅️ Savatga qaytish", promoNote: "Promokod va bonus chatda hisoblanadi" },
   ru: { sum: "сум", from: "от", cart: "Корзина", add: "В корзину", empty: "Корзина пока пуста",
         order: "Оформить заказ", total: "Итого", clear: "Очистить", added: "добавлен в корзину",
         yandex: "🚕 Доставка через Яндекс — оплачивается отдельно", closed: "🌙 Сейчас закрыто. Заказы принимаются с {t}.",
-        sent: "Заказ принят!", sentP: "Вернитесь в чат, чтобы выбрать адрес и оплату 👇",
+        sent: "Почти готово!", sentP: "Вернитесь в чат и завершите заказ кнопкой «✅ Подтвердить» 👇",
         open_tg: "Пожалуйста, откройте приложение внутри Telegram", err: "Произошла ошибка, попробуйте ещё раз",
-        closedErr: "Сейчас закрыто — мы отправили сообщение в чат", pcs: "шт", hours: "Время работы", wait: "Отправляем…" },
+        closedErr: "Сейчас закрыто — мы отправили сообщение в чат", pcs: "шт", hours: "Время работы", wait: "Отправляем…",
+        closedBtn: "🌙 Закрыто · откроемся в {t}", checkout: "Оформление заказа", how: "Как получите заказ?",
+        deliv: "🚕 Доставка", pickup: "🏃 Самовывоз", phone: "Номер телефона", phoneHint: "+998 90 123 45 67",
+        phoneBad: "Введите номер правильно (например +998 90 123 45 67)", pay: "Способ оплаты",
+        cash: "💵 Наличные", promo: "Промокод (если есть)", promoHint: "Например: HOTDOG10", comment: "Комментарий",
+        commentHint: "Например: не острый, 2-й этаж", locNote: "📍 Адрес отправите следующим шагом в чате через локацию",
+        next: "Продолжить", back: "⬅️ Назад в корзину", promoNote: "Промокод и бонусы рассчитываются в чате" },
 };
 const qs = new URLSearchParams(location.search);
 let L = I18N[qs.get("lang")] ? qs.get("lang") : "uz";
@@ -338,21 +354,65 @@ function openCart() {
         <div class="step"><button data-k="${k}" data-d="-1">−</button><span>${cart[k]}</span><button data-k="${k}" data-d="1">+</button></div></div>`; }).join("")}
     <div class="sum"><span>${tr("total")}</span><span>${fmt(s)} ${tr("sum")}</span></div>
     <p class="note">${tr("yandex")}</p>
-    <button class="add" id="order" style="width:100%">✅ ${tr("order")} · ${fmt(s)}</button>`);
+    ${M.open ? `<button class="add" id="order" style="width:100%">✅ ${tr("order")} · ${fmt(s)}</button>`
+             : `<button class="add" id="order" style="width:100%;opacity:.55" disabled>${tr("closedBtn").replace("{t}", M.open_at)}</button>`}`);
   document.querySelectorAll(".ci .step button").forEach((b) => b.onclick = () => {
     const k = b.dataset.k; cart[k] = (cart[k] || 0) + +b.dataset.d; if (cart[k] <= 0) delete cart[k];
     if (cart[k] > 50) cart[k] = 50; save(); haptic(); updateBar(false); openCart(); });
   $("clr").onclick = () => { cart = {}; save(); updateBar(false); closeSheet(); };
-  $("order").onclick = submit;
+  if (M.open) $("order").onclick = openCheckout;
 }
 $("bar").onclick = openCart;
 
+// ---------- rasmiylashtirish (Evos uslubida ilovaning o'zida)
+let co = Object.assign({ d: "delivery", ph: "", pay: "cash", promo: "", cm: "" },
+  JSON.parse(localStorage.getItem("hd_co") || "{}"), { promo: "", cm: "" });
+const escH = (s) => String(s).replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
+function normPhone(v) {
+  let d = String(v || "").replace(/\D/g, "");
+  if (d.length === 9) d = "998" + d;
+  return d.length === 12 && d.startsWith("998") ? "+" + d : null;
+}
+function openCheckout() {
+  haptic();
+  const { s } = totals();
+  const seg = (name, opts) => `<div class="vars">${opts.map(([v, lbl]) =>
+    `<button class="var ${co[name] === v ? "on" : ""}" data-n="${name}" data-v="${v}">${lbl}</button>`).join("")}</div>`;
+  openSheet(`<h3 style="margin:6px 0 14px">🧾 ${tr("checkout")}</h3>
+    <div class="lbl">${tr("how")}</div>${seg("d", [["delivery", tr("deliv")], ["pickup", tr("pickup")]])}
+    ${co.d === "delivery" ? `<p class="note" style="margin-top:-6px">${tr("locNote")}<br>${tr("yandex")}</p>` : ""}
+    <div class="lbl">${tr("phone")}</div>
+    <input class="inp" id="ph" type="tel" inputmode="tel" placeholder="${tr("phoneHint")}" value="${escH(co.ph)}">
+    <div class="lbl">${tr("pay")}</div>${seg("pay", [["cash", tr("cash")], ["click", "💳 Click"], ["payme", "💳 Payme"]])}
+    <div class="lbl">${tr("promo")}</div>
+    <input class="inp" id="promo" placeholder="${tr("promoHint")}" value="${escH(co.promo)}" autocapitalize="characters">
+    <div class="lbl">${tr("comment")}</div>
+    <textarea class="inp" id="cm" rows="2" maxlength="300" placeholder="${tr("commentHint")}">${escH(co.cm)}</textarea>
+    <div class="sum"><span>${tr("total")}</span><span>${fmt(s)} ${tr("sum")}</span></div>
+    <p class="note">${tr("promoNote")}</p>
+    <button class="add" id="go" style="width:100%">${tr("next")} →</button>
+    <button class="clear" id="bk" style="width:100%;margin-top:12px;color:var(--muted)">${tr("back")}</button>`);
+  const keep = () => { co.ph = $("ph").value; co.promo = $("promo").value; co.cm = $("cm").value; };
+  document.querySelectorAll(".var[data-n]").forEach((b) => b.onclick = () => { keep(); haptic(); co[b.dataset.n] = b.dataset.v; openCheckout(); });
+  $("bk").onclick = () => { keep(); openCart(); };
+  $("go").onclick = () => {
+    keep();
+    const raw = co.ph.trim();
+    const ph = raw ? normPhone(raw) : "";
+    if (ph === null) { toast(tr("phoneBad")); $("ph").focus(); return; }
+    co.ph = ph || "";
+    localStorage.setItem("hd_co", JSON.stringify({ d: co.d, ph: co.ph, pay: co.pay }));
+    submit();
+  };
+}
+
 async function submit() {
   const items = Object.entries(cart).map(([k, qty]) => { const [pid, vi] = k.split(":"); return { pid, vi: +vi, qty }; });
+  const checkout = { d: co.d, ph: co.ph, pay: co.pay, promo: co.promo.trim().slice(0, 20), cm: co.cm.trim().slice(0, 300) };
   if (STATIC || (tg && !tg.initData)) {
     // Klaviatura tugmasidan ochilgan: savat Telegram orqali to'g'ridan-to'g'ri botga yuboriladi
     if (!tg || !tg.sendData || !tg.platform || tg.platform === "unknown") { toast(tr("open_tg")); return; }
-    const payload = JSON.stringify({ v: 1, items: items.map((i) => [i.pid, i.vi, i.qty]) });
+    const payload = JSON.stringify({ v: 2, items: items.map((i) => [i.pid, i.vi, i.qty]), co: checkout });
     cart = {}; save();
     try { tg.HapticFeedback.notificationOccurred("success"); } catch (e) {}
     $("doneT").textContent = tr("sent"); $("doneP").textContent = tr("sentP"); $("done").classList.add("on");
@@ -360,10 +420,10 @@ async function submit() {
     return;
   }
   if (!tg || !tg.initData) { toast(tr("open_tg")); return; }
-  const btn = $("order"); btn.disabled = true; btn.textContent = tr("wait");
+  const btn = $("go"); btn.disabled = true; btn.textContent = tr("wait");
   try {
     const r = await fetch("api/order", { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ initData: tg.initData, items }) });
+      body: JSON.stringify({ initData: tg.initData, items, co: checkout }) });
     const d = await r.json();
     if (!d.ok) throw new Error(d.error || "err");
     if (d.closed) { toast(tr("closedErr")); setTimeout(() => tg.close(), 1600); return; }
@@ -371,7 +431,7 @@ async function submit() {
     try { tg.HapticFeedback.notificationOccurred("success"); } catch (e) {}
     $("doneT").textContent = tr("sent"); $("doneP").textContent = tr("sentP"); $("done").classList.add("on");
     setTimeout(() => tg.close(), 1800);
-  } catch (e) { btn.disabled = false; btn.textContent = tr("order"); toast(tr("err")); }
+  } catch (e) { btn.disabled = false; btn.textContent = tr("next"); toast(tr("err")); }
 }
 
 load();
